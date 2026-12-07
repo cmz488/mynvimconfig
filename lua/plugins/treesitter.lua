@@ -34,7 +34,9 @@ vim.api.nvim_create_autocmd({ 'BufReadPre', 'BufNewFile' }, {
         -- 新版 main 分支的 setup() 只接受 install_dir（默认值已是 stdpath('data')/site），
         -- 旧 API 的 ensure_installed 已被移除且会被 tbl_deep_extend 静默吞掉，
         -- parser 安装必须改用 install()（已安装的语言会被跳过）。
-        require("nvim-treesitter").install({ "diff", "snakemake", "rust" })
+        -- latex：markdown_inline 会把 $...$ / $$...$$ 注入 latex 语言树，
+        -- 缺这个 parser 时 markview 无法渲染公式。
+        require("nvim-treesitter").install({ "diff", "snakemake", "rust", "latex" })
         require("core.treesitter-compat").setup()
 
         -- 必须在 nvim-treesitter 进入 runtimepath 之后注册：

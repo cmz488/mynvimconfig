@@ -34,7 +34,7 @@ vim.diagnostic.config({
     },
 })
 
-local rust_home = vim.env.HOME or ""
+local rust_home = vim.fn.expand("~")
 local rust_cargo_home = vim.env.CARGO_HOME or vim.fs.joinpath(rust_home, ".cargo")
 local rust_rustup_home = vim.env.RUSTUP_HOME or vim.fs.joinpath(rust_home, ".rustup")
 local rust_bin = vim.fs.joinpath(rust_cargo_home, "bin")
@@ -43,38 +43,21 @@ if vim.fn.executable(rust_analyzer_bin) ~= 1 then
     rust_analyzer_bin = "rust-analyzer"
 end
 
+local platform = require("core.platform")
 local path_sep = vim.fn.has("win32") == 1 and ";" or ":"
 
-local stm32_cubeclt = vim.fs.joinpath(vim.env.HOME or "", "st")
-local clangd_query_driver = table.concat({
-    "/usr/bin/cc",
-    "/usr/bin/c++",
-    "/usr/bin/gcc*",
-    "/usr/bin/g++*",
-    "/usr/bin/clang*",
-    "/usr/bin/arm-none-eabi-g*",
-    stm32_cubeclt .. "/stm32cubeclt_*/GNU-tools-for-STM32/bin/arm-none-eabi-g*",
-}, ",")
--- qml lsp peizhi
-local qmlls_bin = "/usr/lib/qt6/bin/qmlls"
-local servers = {
-    qmlls = {
-        cmd = { qmlls_bin, "-I", "/usr/lib/qt6/qml" },
-        filetypes = {
-            "qml", "qmljs"
-        },
-        root_markers = {
-            "shell.qml", ".git"
-        },
+-- 只把真实存在的编译器交给 clangd。
+-- 原先写死的 /usr/bin/gcc* 在 macOS（Homebrew 在 /opt/homebrew/bin）
+-- 和 Windows（无 /usr/bin）上全是无效路径，clangd 会报 driver not found。
+local clangd_drivers = platform.clangd_drivers()
+local clangd_cmd = { "clangd", "--background-index", "--clang-tidy" }
+if #clangd_drivers > 0 then
+    clangd_cmd[#clangd_cmd + 1] = "--query-driver=" .. table.concat(clangd_drivers, ",")
+end
 
-    },
+local servers = {
     clangd = {
-        cmd = {
-            "clangd",
-            "--background-index",
-            "--clang-tidy",
-            "--query-driver=" .. clangd_query_driver,
-        },
+        cmd = clangd_cmd,
         cmd_env = {
             LC_ALL = "C",
         },
@@ -188,9 +171,39 @@ local servers = {
     },
 }
 
+-- qmlls 只在本机真的装了 Qt 语言服务器时注册；
+-- 否则 vim.lsp.enable("qmlls") 会在每次打开 qml 时报 command not found。
+-- 路径候选和 QML 导入目录都由 core.platform 按平台探测。
+local qt = platform.qt()
+if qt then
+    local cmd = { qt.cmd[1] }
+    for _, dir in ipairs(qt.import_dirs) do
+        vim.list_extend(cmd, { "-I", dir })
+    end
+    servers.qmlls = {
+        cmd = cmd,
+        filetypes = { "qml", "qmljs" },
+        root_markers = { "shell.qml", ".git" },
+    }
+end
+
 for name, config in pairs(servers) do
-    vim.lsp.config(name, config)
-    vim.lsp.enable(name)
+    -- 只启用本机确实装了的 server。换平台或新机器时，mason/PATH 里
+    -- 往往只有一部分二进制，全部 enable 会在每次打开文件时报 spawn failed。
+    local binary = type(config.cmd) == "table" and config.cmd[1] or nil
+    local available = type(binary) ~= "string"
+        or vim.fn.executable(binary) == 1
+        or vim.fn.filereadable(binary) == 1
+
+    if available then
+        vim.lsp.config(name, config)
+        vim.lsp.enable(name)
+    else
+        vim.notify(
+            ("LSP %s 已跳过：%s 不存在"):format(name, binary),
+            vim.log.levels.DEBUG
+        )
+    end
 end
 
 local lsp_group = vim.api.nvim_create_augroup("UserLspConfig", { clear = true })

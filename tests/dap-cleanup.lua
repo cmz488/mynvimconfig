@@ -3,6 +3,23 @@
 local api = vim.api
 local directory = vim.fn.tempname()
 vim.fn.mkdir(directory, "p")
+
+-- 脚本靠 POSIX sh 包一层记录 PID，并需要真实的 gdb / g++ / codelldb。
+-- Windows 或没装 codelldb 的机器直接跳过，不把环境缺失当成配置失败。
+do
+    local missing = {}
+    for _, cmd in ipairs({ "sh", "gdb", "g++", "codelldb" }) do
+        if vim.fn.executable(cmd) ~= 1 then
+            missing[#missing + 1] = cmd
+        end
+    end
+    if #missing > 0 then
+        print("SKIP tests/dap-cleanup.lua: 缺少 " .. table.concat(missing, ", "))
+        vim.cmd("qa!")
+        return
+    end
+end
+
 local dap
 local ok, err = xpcall(function()
     vim.o.lines = 60

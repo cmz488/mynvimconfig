@@ -15,9 +15,41 @@ local function setup_debugging()
     local dap = require("dap")
     local cleanup = require("plugins.dap-cleanup")
 
-    -- 停止/切换栈帧时优先使用源码窗口。默认 uselast 可能选中另一个 dapui
-    -- 面板；其 force_buffers 会恢复面板内容，导致源码行号被用于短面板而越界。
-    dap.defaults.fallback.switchbuf = 'usevisible,usetab,uselast'
+    -- 显示源码窗口的选择。dapui 面板的 force_buffers 会把被换掉的 buffer 抢回去，
+    -- 所以目标只能是「已显示源码的窗口」或「新分屏」，绝不复用面板窗口；
+    -- 默认的 uselast 在源码窗口不存在时正好会落到面板上，导致行号越界。
+    local function switch_to_source(bufnr, line, column)
+        line = math.min(line, vim.api.nvim_buf_line_count(bufnr))
+        column = math.max(column - 1, 0)
+
+        for _, win in ipairs(vim.api.nvim_list_wins()) do
+            if vim.api.nvim_win_get_buf(win) == bufnr then
+                vim.api.nvim_set_current_win(win)
+                pcall(vim.api.nvim_win_set_cursor, win, { line, column })
+                pcall(vim.api.nvim_win_call, win, function()
+                    vim.cmd("normal! zv")
+                end)
+                return
+            end
+        end
+
+        local win = vim.api.nvim_get_current_win()
+        local buf = vim.api.nvim_get_current_buf()
+        local is_panel = vim.bo[buf].buftype ~= "" or vim.bo[buf].filetype:match("^dapui_") ~= nil
+        if is_panel then
+            vim.cmd("vsplit")
+            win = vim.api.nvim_get_current_win()
+        end
+
+        vim.api.nvim_win_set_buf(win, bufnr)
+        pcall(vim.api.nvim_win_set_cursor, win, { line, column })
+        pcall(vim.api.nvim_win_call, win, function()
+            vim.cmd("normal! zv")
+        end)
+        vim.api.nvim_set_current_win(win)
+    end
+
+    dap.defaults.fallback.switchbuf = switch_to_source
 
     -- NOTE: configure adapters
     -- C/C++ 统一使用 gdb 自带的 DAP 服务器（gdb >= 14 的 --interpreter=dap），
@@ -267,16 +299,23 @@ local function setup_debugging()
             cwd = "${fileDirname}",
             stopAtBeginningOfMainSubprogram = false,
         },
-        {
-            name = "GDB: attach",
+    })
+
+    -- CERN 的 LCG Python 只在挂了 cvmfs 的机器上存在。
+    -- 写死成普通条目会在其它机器上选到它时直接报“文件不存在”。
+    local lcg_python = "/cvmfs/lhcb.cern.ch/lib/lcg/releases/Python/3.9.12-9a1bc/x86_64-el9-gcc13-opt/bin/python"
+    if vim.uv.fs_stat(lcg_python) then
+        table.insert(dap.configurations.python, {
+            name = "GDB: attach (LCG python)",
             type = "gdb",
             request = "attach",
-            program = "/cvmfs/lhcb.cern.ch/lib/lcg/releases/Python/3.9.12-9a1bc/x86_64-el9-gcc13-opt/bin/python",
+            program = lcg_python,
             pid = function()
                 return require("dap.utils").pick_process()
             end,
-        },
-    })
+        })
+    end
+
     dap.configurations.qmt = dap.configurations.python
 
 

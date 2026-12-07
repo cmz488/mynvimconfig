@@ -64,9 +64,17 @@ local ok, err = xpcall(function()
         assert(not next(require("dap.breakpoints").get()), "Breakpoints were not cleared")
     end
 
+    -- 长命作业用 nvim 自带的 :sleep，Windows 上没有 Unix 的 sleep 命令。
+    local function idle_job()
+        return vim.fn.jobstart(
+            { vim.v.progpath, "--headless", "--clean", "-c", "sleep 30", "-c", "qa!" },
+            { term = true }
+        )
+    end
+
     unrelated_buf = api.nvim_create_buf(false, true)
     api.nvim_buf_call(unrelated_buf, function()
-        unrelated_job = vim.fn.jobstart({ "sleep", "30" }, { term = true })
+        unrelated_job = idle_job()
     end)
     assert(unrelated_job > 0)
 
@@ -97,7 +105,7 @@ local ok, err = xpcall(function()
     local console = dapui.elements.console.buffer()
     local job
     api.nvim_buf_call(console, function()
-        job = vim.fn.jobstart({ "sleep", "30" }, { term = true })
+        job = idle_job()
     end)
     assert(job > 0)
     old.term_buf = console

@@ -4,6 +4,24 @@
 local api = vim.api
 local directory = vim.fn.tempname()
 vim.fn.mkdir(directory, "p")
+
+-- 需要被测适配器与 g++；缺任何一个就跳过，Windows / 没装 codelldb 的机器不会报假失败。
+do
+    local adapter = vim.env.DAP_TEST_ADAPTER or "codelldb"
+    local missing = {}
+    if vim.fn.executable(adapter) ~= 1 then
+        missing[#missing + 1] = adapter
+    end
+    if vim.fn.executable("g++") ~= 1 then
+        missing[#missing + 1] = "g++"
+    end
+    if #missing > 0 then
+        print("SKIP tests/dap-terminal.lua: 缺少 " .. table.concat(missing, ", "))
+        vim.cmd("qa!")
+        return
+    end
+end
+
 local dap
 local ok, err = xpcall(function()
     vim.o.lines = 60

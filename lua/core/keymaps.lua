@@ -95,7 +95,9 @@ map("n", "gr", function()
     Snacks.picker.lsp_references()
 end, { desc = "查找引用" })
 -- 智能文件搜索
-map("n", "<leader>fs", function()
+-- 注意：<leader>fs 已在上面占用为保存；这里的智能搜索不能再用同一个键，
+-- 否则后注册的映射会把保存覆盖掉。
+map("n", "<leader>ff", function()
     Snacks.picker.smart()
 end, { desc = "智能搜索" })
 -- LSP 定义跳转
@@ -116,7 +118,7 @@ map("n", "<leader>gs", fzf.git_status, {
     desc = "Git 状态",
 })
 
-map("n", "<leader>gc", fzf.git_commits, {
+map("n", "<leader>gl", fzf.git_commits, {
     desc = "Git 提交记录",
 })
 -- 其他

@@ -1,5 +1,12 @@
 local tree = require("nvim-tree")
 
+-- nvim-tree 关闭 netrw 时会执行 `autocmd! FileExplorer *`，
+-- 但 Neovim 0.12 里组不存在时这条命令会抛 E216。先建一个空组。
+if vim.fn.exists("#FileExplorer#") == 0 then
+    vim.cmd("augroup FileExplorer")
+    vim.cmd("augroup END")
+end
+
 tree.setup({
     disable_netrw = true,
     hijack_netrw = true,
