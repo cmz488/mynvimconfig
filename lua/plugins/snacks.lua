@@ -80,6 +80,10 @@ require("noice").setup({
 
     messages = {
         enabled = true,
+        -- 搜索计数消息（"[1/5]" + /pattern）默认用 virtualtext 贴到光标行尾，
+        -- 只有 :nohlsearch 能清，<Esc>/移动都清不掉。关掉这个视图。
+        -- 来源：noice.config.messages.view_search 默认 "virtualtext"
+        view_search = false,
     },
 
     popupmenu = {

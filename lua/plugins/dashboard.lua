@@ -1,9 +1,11 @@
 vim.pack.add({
-    "https://github.com/Amansingh-afk/milli.nvim"
+    "https://github.com/Amansingh-afk/milli.nvim",
 })
-require("milli").snacks({ splash = "neovim", loop = true })
-local splash = require("milli").load({ splash = "neovim" })
 
+-- 当前使用静态 Logo。需要动画 splash 时取消下面两行注释，
+-- 并把 preset.header 换成 table.concat(splash.frames[1], "\n")：
+-- local splash = require("milli").load({ splash = "neovim" })
+-- require("milli").snacks({ splash = "neovim", loop = true })
 return {
     enabled = true,
 
@@ -11,16 +13,14 @@ return {
     width = 65,
 
     preset = {
-        -- 自定义 Logo
-        --     header = [[
-        -- ███╗   ██╗ ██╗   ██╗ ██╗ ███╗   ███╗
-        -- ████╗  ██║ ██║   ██║ ██║ ████╗ ████║
-        -- ██╔██╗ ██║ ██║   ██║ ██║ ██╔████╔██║
-        -- ██║╚██╗██║ ╚██╗ ██╔╝ ██║ ██║╚██╔╝██║
-        -- ██║ ╚████║  ╚████╔╝  ██║ ██║ ╚═╝ ██║
-        -- ╚═╝  ╚═══╝   ╚═══╝   ╚═╝ ╚═╝     ╚═╝
-        --     ]],
-        header = table.concat(splash.frames[1], "\n"),
+        header = [[
+        ███╗   ██╗ ██╗   ██╗ ██╗ ███╗   ███╗
+        ████╗  ██║ ██║   ██║ ██║ ████╗ ████║
+        ██╔██╗ ██║ ██║   ██║ ██║ ██╔████╔██║
+        ██║╚██╗██║ ╚██╗ ██╔╝ ██║ ██║╚██╔╝██║
+        ██║ ╚████║  ╚████╔╝  ██║ ██║ ╚═╝ ██║
+        ╚═╝  ╚═══╝   ╚═══╝   ╚═╝ ╚═╝     ╚═╝
+        ]],
 
         -- 首页快捷键
         keys = {
@@ -85,7 +85,7 @@ return {
             limit = 5,
             indent = 2,
             padding = 1,
-            pane = 1
+            pane = 1,
         },
 
         {
@@ -95,8 +95,7 @@ return {
             limit = 5,
             indent = 2,
             padding = 1,
-
-            pane = 1
+            pane = 1,
         },
 
         {
@@ -110,8 +109,7 @@ return {
             height = 5,
             padding = 1,
             ttl = 300,
-            pane = 1
-
+            pane = 1,
         },
     },
 }
