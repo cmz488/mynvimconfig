@@ -1,7 +1,6 @@
 vim.pack.add {
     { src = 'https://github.com/neovim/nvim-lspconfig' },
 }
-require("core.mason-path").ensure()
 
 -- 诊断浮窗的边框。hover 和 signatureHelp 不在这里配：
 -- noice.nvim 直接替换了 vim.lsp.buf.hover / signature_help，
@@ -97,7 +96,7 @@ local servers = {
     },
 
     -- Python：只启用 ruff（lint + format）。ruff 不做类型检查与定义跳转，
-    -- 需要时把 mason 里的 basedpyright 按同样格式加进来即可。
+    -- 需要时把 basedpyright 按同样格式加进来即可。
     ruff = {
         cmd = { "ruff", "server" },
         filetypes = { "python" },
@@ -188,7 +187,7 @@ if qt then
 end
 
 for name, config in pairs(servers) do
-    -- 只启用本机确实装了的 server。换平台或新机器时，mason/PATH 里
+    -- 只启用本机确实装了的 server。换平台或新机器时，PATH 里
     -- 往往只有一部分二进制，全部 enable 会在每次打开文件时报 spawn failed。
     local binary = type(config.cmd) == "table" and config.cmd[1] or nil
     local available = type(binary) ~= "string"

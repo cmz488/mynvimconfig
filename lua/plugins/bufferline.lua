@@ -3,7 +3,6 @@ local bufferline = require("bufferline")
 -- 面板类 buffer 不进标签栏（NvimTree 由下面的 offsets 处理）
 local hidden_filetypes = {
     lazy = true,
-    mason = true,
     snacks_dashboard = true,
 }
 

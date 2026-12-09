@@ -27,9 +27,6 @@ vim.api.nvim_create_autocmd({ 'BufReadPre', 'BufNewFile' }, {
             { src = "https://github.com/nvim-treesitter/nvim-treesitter" },
             { src = "https://github.com/nvim-treesitter/nvim-treesitter-context" },
         })
-        -- 编译 parser 依赖 `tree-sitter build`，它只装在 mason 里，
-        -- 需要先把 mason/bin 接进 PATH，否则 install()/:TSInstall 会 ENOENT。
-        require("core.mason-path").ensure()
 
         -- 新版 main 分支的 setup() 只接受 install_dir（默认值已是 stdpath('data')/site），
         -- 旧 API 的 ensure_installed 已被移除且会被 tbl_deep_extend 静默吞掉，

@@ -20,7 +20,6 @@ local opts = {
         gitsigns = true,
         flash = true,
         blink_cmp = true,
-        mason = true,
         snacks = true,
     },
     highlight_overrides = {
