@@ -27,8 +27,6 @@ local project_markers = {
     "compile_commands.json",
 }
 
-local changing_project = false
-
 local function find_project_root(buf)
     if not vim.api.nvim_buf_is_valid(buf) then
         return nil
@@ -53,10 +51,6 @@ vim.api.nvim_create_autocmd("BufEnter",
     {
         group = group,
         callback = function(args)
-            if changing_project then
-                return
-            end
-
             local root = find_project_root(args.buf)
             if not root then
                 return
@@ -70,15 +64,11 @@ vim.api.nvim_create_autocmd("BufEnter",
                 return
             end
 
-            changing_project = true
-
             local ok, err = pcall(vim.cmd,
                 {
                     cmd = "tcd",
                     args = { root },
                 })
-
-            changing_project = false
 
             if not ok then
                 vim.notify(
