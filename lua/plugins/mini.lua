@@ -67,3 +67,8 @@ require('mini.move').setup()
 
 --- @mini.move config
 require("mini.ai").setup()
+
+
+--- @mini.trailspace config
+require("mini.trailspace").setup()
+
