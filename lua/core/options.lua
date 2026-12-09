@@ -15,10 +15,7 @@ opt.termguicolors = true
 opt.signcolumn = "yes"
 opt.cursorline = true
 opt.scrolloff = 8
--- winborder 是 0.11 新增的选项，旧版本直接设置会报错
-if vim.fn.has("nvim-0.11") == 1 then
-    vim.opt.winborder = "rounded"
-end
+vim.opt.winborder = "rounded"
 
 -- 搜索
 opt.ignorecase = true

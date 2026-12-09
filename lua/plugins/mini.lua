@@ -52,7 +52,7 @@ vim.api.nvim_create_autocmd("BufEnter", {
 
         -- 检查是否有 .git 目录
         if is_git_repo() then
-            setup_git_once()
+            setup_git_once() 
         end
     end,
 })
