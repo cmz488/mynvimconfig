@@ -49,7 +49,13 @@ local path_sep = vim.fn.has("win32") == 1 and ";" or ":"
 -- 原先写死的 /usr/bin/gcc* 在 macOS（Homebrew 在 /opt/homebrew/bin）
 -- 和 Windows（无 /usr/bin）上全是无效路径，clangd 会报 driver not found。
 local clangd_drivers = platform.clangd_drivers()
-local clangd_cmd = { "clangd", "--background-index", "--clang-tidy" }
+local clangd_cmd = {
+    "clangd",
+    "--background-index",
+    "--clang-tidy",
+    -- 无 .clang-format 的项目回退到这套风格：4 空格、不转 tab
+    "--fallback-style={BasedOnStyle: LLVM, IndentWidth: 4, TabWidth: 4, UseTab: Never}",
+}
 if #clangd_drivers > 0 then
     clangd_cmd[#clangd_cmd + 1] = "--query-driver=" .. table.concat(clangd_drivers, ",")
 end

@@ -13,6 +13,11 @@ local function isdirectory(opts, dir)
     return fn(dir) == 1
 end
 
+local function glob(opts, pattern)
+    local fn = opts and opts.glob or function(p) return vim.fn.glob(p, false, true) end
+    return fn(pattern)
+end
+
 --- 返回候选列表里第一个存在的可执行文件的绝对路径。
 ---@param candidates string[]
 ---@param opts? table
@@ -70,21 +75,45 @@ function M.qt(opts)
     return { cmd = { qmlls }, import_dirs = import_dirs }
 end
 
---- clangd 的 --query-driver 候选。只收集真实存在的编译器，
---- 避免在 macOS/Windows 上把 /usr/bin/gcc* 这类 Linux 路径传给 clangd。
+--- clangd 的 --query-driver 候选。
+--- 既给 PATH 里真实的编译器绝对路径，也保留常见工具链目录的通配，
+--- 否则 g++-14、clang-23、交叉编译器这类带版本号的名字匹配不到，
+--- clangd 会拿不到 compile_commands 里的编译参数，补全随之退化。
+--- 通配只有目录里确实有匹配时才加入，避免把不存在的路径塞给 clangd。
 ---@param opts? table
 ---@return string[]
 function M.clangd_drivers(opts)
     local drivers = {}
+    local seen = {}
+
+    local function add(driver)
+        if driver == "" or seen[driver] then
+            return
+        end
+        seen[driver] = true
+        drivers[#drivers + 1] = driver
+    end
+
     for _, cmd in ipairs({
         "cc", "c++", "gcc", "g++", "clang", "clang++",
         "arm-none-eabi-gcc", "arm-none-eabi-g++",
     }) do
-        local path = exepath(opts, cmd)
-        if path ~= "" and not vim.list_contains(drivers, path) then
-            drivers[#drivers + 1] = path
+        add(exepath(opts, cmd))
+    end
+
+    for _, pattern in ipairs({
+        "/usr/bin/cc*", "/usr/bin/c++*",
+        "/usr/bin/gcc*", "/usr/bin/g++*", "/usr/bin/clang*",
+        "/usr/bin/arm-none-eabi-g*",
+        "/opt/homebrew/bin/gcc*", "/opt/homebrew/bin/g++*", "/opt/homebrew/bin/clang*",
+        "/opt/homebrew/bin/arm-none-eabi-g*",
+        "/usr/local/bin/gcc*", "/usr/local/bin/g++*", "/usr/local/bin/clang*",
+    }) do
+        if #glob(opts, pattern) > 0 then
+            add(pattern)
         end
     end
+
     return drivers
 end
 

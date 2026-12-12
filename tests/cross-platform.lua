@@ -109,8 +109,11 @@ expect(
     "应带上 Homebrew 的 QML 导入目录"
 )
 
--- 6.5 clangd 驱动只包含存在的命令。
-local drivers = platform.clangd_drivers({ exepath = fake_exepath({ "clang", "gcc" }) })
+-- 6.5 clangd 驱动只包含存在的命令；测试时关掉真实 glob，只验证 PATH 部分。
+local drivers = platform.clangd_drivers({
+    exepath = fake_exepath({ "clang", "gcc" }),
+    glob = function() return {} end,
+})
 expect(#drivers == 2, "clangd 驱动应只包含存在的两条，实际 " .. #drivers)
 
 if #failures == 0 then
