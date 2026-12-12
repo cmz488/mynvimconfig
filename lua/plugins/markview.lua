@@ -8,7 +8,7 @@ vim.api.nvim_create_autocmd({ "FileType", "BufWinEnter" }, {
     group = vim.api.nvim_create_augroup("MarkviewNoWrap", { clear = true }),
     pattern = "markdown",
     callback = function(ev)
-        -- pi.nvim 聊天面板等 nofile 缓冲区需要换行
+        -- 保留 nofile 缓冲区的换行设置
         if vim.bo[ev.buf].buftype ~= "" then
             return
         end
